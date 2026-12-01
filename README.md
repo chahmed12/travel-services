@@ -1,28 +1,60 @@
-# soa-microservices-v1
+# travel-services
 
-Projet universitaire **SOA / Microservices** — V1 : microservices REST indépendants, CRUD sur **une seule table métier** par service.
+Plateforme de démonstration **SOA / microservices** : trois services REST Spring Boot indépendants
+(paiement, hôtel, vols), chacun avec sa propre base H2 et un CRUD complet sur une seule table métier.
 
-## Contexte
+> Périmètre V1 : services autonomes, sans passerelle API ni communication inter-services.
 
-Ce dépôt contient trois microservices REST autonomes, chacun avec sa propre base de données H2, exposant un CRUD complet sur une entité métier unique :
+## Sommaire
 
-| Microservice | Entité | Base (H2 mémoire) | Port |
-|---|---|---|---|
-| `payment-service` | `Compte` | `paymentdb` | 8081 |
-| `hotel-service` | `Chambre` | `hoteldb` | 8082 |
-| `flight-service` | `Vol` | `flightdb` | 8083 |
+- [Vue d'ensemble](#vue-densemble)
+- [Architecture](#architecture)
+- [Stack technique](#stack-technique)
+- [Prérequis](#prérequis)
+- [Démarrage rapide](#démarrage-rapide)
+- [API et endpoints](#api-et-endpoints)
+- [Tests](#tests)
+- [Documentation](#documentation)
+- [Structure du dépôt](#structure-du-dépôt)
+- [Périmètre et perspectives](#périmètre-et-perspectives)
+
+## Vue d'ensemble
+
+| Service | Domaine | Entité | Port | Base H2 |
+|---|---|---|---|---|
+| `payment-service` | Paiement | `Compte` | 8081 | `paymentdb` |
+| `hotel-service` | Hôtellerie | `Chambre` | 8082 | `hoteldb` |
+| `flight-service` | Transport aérien | `Vol` | 8083 | `flightdb` |
 
 Chaque service est un projet Maven Spring Boot **démarrable indépendamment**.
 
-## Objectifs
+## Architecture
 
-- Concevoir et développer des microservices REST découplés (une table métier par service).
-- Respecter une architecture en couches : `Controller → Service → Repository → Entity → H2`.
-- Utiliser DTO, validation (Jakarta), gestion centralisée des exceptions.
-- Documenter l'API (Swagger / OpenAPI) et tester (JUnit 5, Mockito, MockMvc).
-- Produire une documentation (README, UML, Postman) exploitable par un jury.
+Vue d'ensemble des trois services et de leurs bases isolées :
 
-## Technologies
+```mermaid
+flowchart TD
+    Client["Client REST"]
+    Client --> P["payment-service<br/>:8081"]
+    Client --> H["hotel-service<br/>:8082"]
+    Client --> F["flight-service<br/>:8083"]
+    P --> PD[("H2 paymentdb")]
+    H --> HD[("H2 hoteldb")]
+    F --> FD[("H2 flightdb")]
+```
+
+Architecture interne de chaque service, en couches :
+
+```mermaid
+flowchart LR
+    C["Client REST"] --> Ctl["Controller"]
+    Ctl --> Svc["Service"]
+    Svc --> Repo["Repository"]
+    Repo --> Ent["Entité JPA"]
+    Ent --> DB[("H2")]
+```
+
+## Stack technique
 
 | Élément | Technologie |
 |---|---|
@@ -33,43 +65,20 @@ Chaque service est un projet Maven Spring Boot **démarrable indépendamment**.
 | Base de données | H2 (en mémoire) |
 | Validation | Spring Boot Validation (Jakarta) |
 | Documentation API | Springdoc OpenAPI / Swagger UI |
-| Tests | JUnit 5 + Mockito + MockMvc |
+| Tests | JUnit 5, Mockito, MockMvc |
 | Build | Maven |
 
-> **Note** : Lombok n'est pas utilisé (code explicite pour la pédagogie).
-
-## Architecture
-
-```text
-                        PROJET SOA
-                            |
-          +-----------------+-----------------+
-          |                 |                 |
-          v                 v                 v
-   payment-service    hotel-service     flight-service
-        :8081             :8082             :8083
-          |                 |                 |
-          v                 v                 v
-       Compte            Chambre             Vol
-          |                 |                 |
-          v                 v                 v
-      H2 paymentdb     H2 hoteldb        H2 flightdb
-```
-
-Architecture interne de chaque service :
-
-```text
-Client REST → Controller → Service → Repository → Entity (JPA) → H2
-```
+> Lombok n'est pas utilisé : le code reste explicite à des fins pédagogiques.
 
 ## Prérequis
 
 - **JDK 21** (`java -version` doit afficher 21).
 - **Maven 3.9+**.
-- ⚠️ `JAVA_HOME` doit pointer vers un **JDK 21**. Sur ce poste, Maven utilisait JDK 17 : définir
-  `JAVA_HOME="C:\Program Files\Microsoft\jdk-21.0.11.10-hotspot"` avant tout `mvn`.
 
-## Installation & lancement
+> **Important** — `JAVA_HOME` doit pointer vers un JDK 21. Sur ce poste, Maven utilisait JDK 17 :
+> définir `JAVA_HOME="C:\Program Files\Microsoft\jdk-21.0.11.10-hotspot"` avant tout `mvn`.
+
+## Démarrage rapide
 
 Chaque service se lance depuis **son propre dossier** :
 
@@ -87,13 +96,15 @@ cd flight-service
 mvn spring-boot:run
 ```
 
-URLs utiles par service :
+Ressources utiles par service (remplacer `<port>` par 8081, 8082 ou 8083) :
 
-- Swagger UI : `http://localhost:<port>/swagger-ui.html`
-- OpenAPI JSON : `http://localhost:<port>/v3/api-docs`
-- Console H2 : `http://localhost:<port>/h2-console` (JDBC URL = valeur de `spring.datasource.url`)
+| Ressource | URL |
+|---|---|
+| Swagger UI | `http://localhost:<port>/swagger-ui.html` |
+| OpenAPI JSON | `http://localhost:<port>/v3/api-docs` |
+| Console H2 | `http://localhost:<port>/h2-console` |
 
-## Endpoints
+## API et endpoints
 
 | Méthode | payment-service | hotel-service | flight-service |
 |---|---|---|---|
@@ -105,18 +116,6 @@ URLs utiles par service :
 
 Codes HTTP : `200 OK`, `201 Created`, `204 No Content`, `400 Bad Request`, `404 Not Found`, `409 Conflict`.
 
-## État du projet
-
-V1 **implémentée et vérifiée** : les 3 services compilent (Java 21), démarrent, et **54 tests**
-passent (unitaires Mockito + web MockMvc + intégration H2). Smoke tests réels effectués sur les
-3 ports (201/200/204/400/404/409).
-
-| Service | Tests |
-|---|---|
-| payment-service | 19 |
-| hotel-service | 16 |
-| flight-service | 19 |
-
 ## Tests
 
 ```powershell
@@ -124,24 +123,35 @@ passent (unitaires Mockito + web MockMvc + intégration H2). Smoke tests réels 
 mvn test
 ```
 
+V1 **implémentée et vérifiée** : les 3 services compilent (Java 21), démarrent, et les tests
+passent (unitaires Mockito, web MockMvc, intégration H2). Smoke tests réels effectués sur les
+3 ports (201/200/204/400/404/409).
+
+| Service | Tests |
+|---|---|
+| payment-service | 19 |
+| hotel-service | 16 |
+| flight-service | 19 |
+| **Total** | **54** |
+
 ## Documentation
 
-- Architecture & décisions : [`docs/architecture/architecture.md`](docs/architecture/architecture.md)
+- Architecture et décisions : [`docs/architecture/architecture.md`](docs/architecture/architecture.md)
 - Rapport : [`docs/rapport/rapport.md`](docs/rapport/rapport.md)
-- UML (Mermaid) :
+- Diagrammes UML (Mermaid) :
   - [Cas d'utilisation](docs/uml/01-cas-utilisation.md)
   - [Architecture globale](docs/uml/02-architecture-globale.md)
   - [Composants](docs/uml/03-composants.md)
   - [Déploiement](docs/uml/04-deploiement.md)
   - [Classes](docs/uml/05-classes.md)
   - [Séquences CRUD](docs/uml/06-sequences-crud.md)
-- Tests API : [`postman/soa-microservices-v1.postman_collection.json`](postman/soa-microservices-v1.postman_collection.json)
-- README par service : [`payment-service/README.md`](payment-service/README.md), [`hotel-service/README.md`](hotel-service/README.md), [`flight-service/README.md`](flight-service/README.md)
+- Collection Postman : [`postman/soa-microservices-v1.postman_collection.json`](postman/soa-microservices-v1.postman_collection.json)
+- README par service : [`payment-service`](payment-service/README.md), [`hotel-service`](hotel-service/README.md), [`flight-service`](flight-service/README.md)
 
 ## Structure du dépôt
 
 ```text
-soa-microservices-v1/
+travel-services/
 ├── payment-service/
 ├── hotel-service/
 ├── flight-service/
@@ -153,13 +163,15 @@ soa-microservices-v1/
 └── README.md
 ```
 
-## Périmètre V1 (hors-sujet volontairement exclu)
+## Périmètre et perspectives
 
-Pas d'API Gateway, pas de communication inter-services, pas de broker (RabbitMQ/Kafka), pas de saga,
-pas de réservations/dates, pas d'authentification complexe, pas de Kubernetes, pas de table métier
-supplémentaire. Ces éléments sont mentionnés comme **perspectives V2** uniquement.
+**Exclu volontairement en V1** : API Gateway, communication inter-services, broker (RabbitMQ/Kafka),
+saga, réservations/dates, authentification avancée, Kubernetes, table métier supplémentaire.
 
-## Perspectives V2
+**Perspectives V2** :
 
-- Communication inter-services / API Gateway, réservations, sécurité (Spring Security / JWT),
-  migration PostgreSQL via Docker Compose, observabilité (Actuator, logs structurés).
+- Communication inter-services et API Gateway.
+- Réservations et gestion des dates.
+- Sécurité (Spring Security / JWT).
+- Migration PostgreSQL via Docker Compose.
+- Observabilité (Actuator, logs structurés).

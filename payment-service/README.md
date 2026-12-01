@@ -1,26 +1,44 @@
 # payment-service
 
-Microservice **Paiement** — gestion des comptes. Une seule table metier : `compte`.
+Microservice de **paiement** : gestion des comptes. CRUD REST complet sur une seule table métier,
+avec base H2 en mémoire.
 
-- **Port** : 8081
-- **Base** : H2 memoire `jdbc:h2:mem:paymentdb`
-- **Package** : `com.demo.payment`
+| Caractéristique | Valeur |
+|---|---|
+| Domaine | Paiement |
+| Entité | `Compte` |
+| Table | `compte` |
+| Port | `8081` |
+| Base | `jdbc:h2:mem:paymentdb` |
+| Package | `com.demo.payment` |
+
+## Architecture
+
+```mermaid
+flowchart LR
+    C["Client REST"] --> Ctl["CompteController"]
+    Ctl --> Svc["CompteService"]
+    Svc --> Repo["CompteRepository"]
+    Repo --> Ent["Compte (JPA)"]
+    Ent --> DB[("H2 paymentdb")]
+```
 
 ## Endpoints
 
-| Methode | URL | Description | Codes |
+| Méthode | URL | Description | Codes |
 |---|---|---|---|
-| POST | `/api/comptes` | Creer un compte | 201, 400, 409 |
+| POST | `/api/comptes` | Créer un compte | 201, 400, 409 |
 | GET | `/api/comptes` | Lister les comptes | 200 |
 | GET | `/api/comptes/{id}` | Consulter un compte | 200, 404 |
 | PUT | `/api/comptes/{id}` | Modifier un compte | 200, 400, 404, 409 |
 | DELETE | `/api/comptes/{id}` | Supprimer un compte | 204, 404 |
 
-Regles metier : `numero` obligatoire et unique ; `solde >= 0` (BigDecimal, precision 19 / scale 2).
+**Règles métier** : `numero` obligatoire et unique (409 en cas de doublon) ;
+`solde >= 0` (BigDecimal, précision 19 / échelle 2).
 
 ## Exemples
 
-### Creer
+### Créer
 
 ```http
 POST /api/comptes
@@ -93,17 +111,20 @@ HTTP/1.1 204 No Content
   "error": "Bad Request",
   "message": "Echec de la validation des donnees",
   "path": "/api/comptes",
-  "details": { "numero": "Le numero est obligatoire", "solde": "Le solde doit etre superieur ou egal a 0" }
+  "details": {
+    "numero": "Le numero est obligatoire",
+    "solde": "Le solde doit etre superieur ou egal a 0"
+  }
 }
 ```
 
-## Lancement
+## Démarrage
 
 ```powershell
 $env:JAVA_HOME="C:\Program Files\Microsoft\jdk-21.0.11.10-hotspot"
 mvn spring-boot:run
 # Swagger : http://localhost:8081/swagger-ui.html
-# H2 console : http://localhost:8081/h2-console  (JDBC: jdbc:h2:mem:paymentdb, user sa, mdp vide)
+# Console H2 : http://localhost:8081/h2-console  (JDBC: jdbc:h2:mem:paymentdb, user sa, mot de passe vide)
 ```
 
 ## Tests
@@ -112,9 +133,12 @@ mvn spring-boot:run
 mvn test
 ```
 
-- `CompteServiceTest` (Mockito, 10 tests)
-- `CompteControllerTest` (MockMvc, 8 tests)
-- `CompteIntegrationTest` (Spring Boot + H2, 1 test)
+| Classe de test | Type | Tests |
+|---|---|---|
+| `CompteServiceTest` | Mockito | 10 |
+| `CompteControllerTest` | MockMvc | 8 |
+| `CompteIntegrationTest` | Spring Boot + H2 | 1 |
+| **Total** | | **19** |
 
 ## Structure
 
@@ -125,7 +149,14 @@ src/main/java/com/demo/payment/
 ├── service/CompteService.java
 ├── repository/CompteRepository.java
 ├── entity/Compte.java
-├── dto/CompteRequest.java, CompteResponse.java
+├── dto/CompteRequest.java
+├── dto/CompteResponse.java
 ├── exception/  (ResourceNotFound, Duplicate, ApiError, GlobalExceptionHandler)
 └── config/OpenApiConfig.java
 ```
+
+## Voir aussi
+
+- [README racine](../README.md)
+- [Architecture](../docs/architecture/architecture.md)
+- [Collection Postman](../postman/soa-microservices-v1.postman_collection.json)

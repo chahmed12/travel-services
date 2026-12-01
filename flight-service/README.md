@@ -1,14 +1,31 @@
 # flight-service
 
-Microservice **Vols** — gestion des vols. Une seule table metier : `vol`.
+Microservice **vols** : gestion des vols. CRUD REST complet sur une seule table métier,
+avec base H2 en mémoire.
 
-- **Port** : 8083
-- **Base** : H2 memoire `jdbc:h2:mem:flightdb`
-- **Package** : `com.demo.flight`
+| Caractéristique | Valeur |
+|---|---|
+| Domaine | Transport aérien |
+| Entité | `Vol` |
+| Table | `vol` |
+| Port | `8083` |
+| Base | `jdbc:h2:mem:flightdb` |
+| Package | `com.demo.flight` |
+
+## Architecture
+
+```mermaid
+flowchart LR
+    C["Client REST"] --> Ctl["VolController"]
+    Ctl --> Svc["VolService"]
+    Svc --> Repo["VolRepository"]
+    Repo --> Ent["Vol (JPA)"]
+    Ent --> DB[("H2 flightdb")]
+```
 
 ## Endpoints
 
-| Methode | URL | Description | Codes |
+| Méthode | URL | Description | Codes |
 |---|---|---|---|
 | POST | `/api/vols` | Ajouter un vol | 201, 400, 409 |
 | GET | `/api/vols` | Lister les vols | 200 |
@@ -16,8 +33,8 @@ Microservice **Vols** — gestion des vols. Une seule table metier : `vol`.
 | PUT | `/api/vols/{id}` | Modifier un vol | 200, 400, 404, 409 |
 | DELETE | `/api/vols/{id}` | Supprimer un vol | 204, 404 |
 
-Regles metier : `numero` obligatoire et unique ; `nombreSiegesDisponibles >= 0`.
-Aucune gestion de dates ni de reservations (V1).
+**Règles métier** : `numero` obligatoire et unique (409 en cas de doublon) ;
+`nombreSiegesDisponibles >= 0`. Aucune gestion de dates ni de réservations (V1).
 
 ## Exemples
 
@@ -94,13 +111,13 @@ HTTP/1.1 204 No Content
 }
 ```
 
-## Lancement
+## Démarrage
 
 ```powershell
 $env:JAVA_HOME="C:\Program Files\Microsoft\jdk-21.0.11.10-hotspot"
 mvn spring-boot:run
 # Swagger : http://localhost:8083/swagger-ui.html
-# H2 console : http://localhost:8083/h2-console  (JDBC: jdbc:h2:mem:flightdb)
+# Console H2 : http://localhost:8083/h2-console  (JDBC: jdbc:h2:mem:flightdb)
 ```
 
 ## Tests
@@ -109,9 +126,12 @@ mvn spring-boot:run
 mvn test
 ```
 
-- `VolServiceTest` (Mockito, 10 tests)
-- `VolControllerTest` (MockMvc, 8 tests)
-- `VolIntegrationTest` (Spring Boot + H2, 1 test)
+| Classe de test | Type | Tests |
+|---|---|---|
+| `VolServiceTest` | Mockito | 10 |
+| `VolControllerTest` | MockMvc | 8 |
+| `VolIntegrationTest` | Spring Boot + H2 | 1 |
+| **Total** | | **19** |
 
 ## Structure
 
@@ -122,7 +142,14 @@ src/main/java/com/demo/flight/
 ├── service/VolService.java
 ├── repository/VolRepository.java
 ├── entity/Vol.java
-├── dto/VolRequest.java, VolResponse.java
+├── dto/VolRequest.java
+├── dto/VolResponse.java
 ├── exception/  (ResourceNotFound, Duplicate, ApiError, GlobalExceptionHandler)
 └── config/OpenApiConfig.java
 ```
+
+## Voir aussi
+
+- [README racine](../README.md)
+- [Architecture](../docs/architecture/architecture.md)
+- [Collection Postman](../postman/soa-microservices-v1.postman_collection.json)

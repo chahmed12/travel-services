@@ -1,14 +1,31 @@
 # hotel-service
 
-Microservice **Hotel** — gestion des chambres. Une seule table metier : `chambre`.
+Microservice **hôtelier** : gestion des chambres. CRUD REST complet sur une seule table métier,
+avec base H2 en mémoire.
 
-- **Port** : 8082
-- **Base** : H2 memoire `jdbc:h2:mem:hoteldb`
-- **Package** : `com.demo.hotel`
+| Caractéristique | Valeur |
+|---|---|
+| Domaine | Hôtellerie |
+| Entité | `Chambre` |
+| Table | `chambre` |
+| Port | `8082` |
+| Base | `jdbc:h2:mem:hoteldb` |
+| Package | `com.demo.hotel` |
+
+## Architecture
+
+```mermaid
+flowchart LR
+    C["Client REST"] --> Ctl["ChambreController"]
+    Ctl --> Svc["ChambreService"]
+    Svc --> Repo["ChambreRepository"]
+    Repo --> Ent["Chambre (JPA)"]
+    Ent --> DB[("H2 hoteldb")]
+```
 
 ## Endpoints
 
-| Methode | URL | Description | Codes |
+| Méthode | URL | Description | Codes |
 |---|---|---|---|
 | POST | `/api/chambres` | Ajouter une chambre | 201, 400 |
 | GET | `/api/chambres` | Lister les chambres | 200 |
@@ -16,8 +33,8 @@ Microservice **Hotel** — gestion des chambres. Une seule table metier : `chamb
 | PUT | `/api/chambres/{id}` | Modifier une chambre | 200, 400, 404 |
 | DELETE | `/api/chambres/{id}` | Supprimer une chambre | 204, 404 |
 
-Regles metier : `type` obligatoire ; `capacite` strictement positive ; `nombreDisponible >= 0`.
-Aucune gestion de dates ni de reservations (V1). Pas de contrainte d'unicite (donc pas de 409).
+**Règles métier** : `type` obligatoire ; `capacite` strictement positive ; `nombreDisponible >= 0`.
+Aucune gestion de dates ni de réservations (V1). Pas de contrainte d'unicité, donc pas de `409`.
 
 ## Exemples
 
@@ -96,13 +113,13 @@ HTTP/1.1 204 No Content
 }
 ```
 
-## Lancement
+## Démarrage
 
 ```powershell
 $env:JAVA_HOME="C:\Program Files\Microsoft\jdk-21.0.11.10-hotspot"
 mvn spring-boot:run
 # Swagger : http://localhost:8082/swagger-ui.html
-# H2 console : http://localhost:8082/h2-console  (JDBC: jdbc:h2:mem:hoteldb)
+# Console H2 : http://localhost:8082/h2-console  (JDBC: jdbc:h2:mem:hoteldb)
 ```
 
 ## Tests
@@ -111,9 +128,12 @@ mvn spring-boot:run
 mvn test
 ```
 
-- `ChambreServiceTest` (Mockito, 8 tests)
-- `ChambreControllerTest` (MockMvc, 7 tests)
-- `ChambreIntegrationTest` (Spring Boot + H2, 1 test)
+| Classe de test | Type | Tests |
+|---|---|---|
+| `ChambreServiceTest` | Mockito | 8 |
+| `ChambreControllerTest` | MockMvc | 7 |
+| `ChambreIntegrationTest` | Spring Boot + H2 | 1 |
+| **Total** | | **16** |
 
 ## Structure
 
@@ -124,7 +144,14 @@ src/main/java/com/demo/hotel/
 ├── service/ChambreService.java
 ├── repository/ChambreRepository.java
 ├── entity/Chambre.java
-├── dto/ChambreRequest.java, ChambreResponse.java
+├── dto/ChambreRequest.java
+├── dto/ChambreResponse.java
 ├── exception/  (ResourceNotFound, ApiError, GlobalExceptionHandler)
 └── config/OpenApiConfig.java
 ```
+
+## Voir aussi
+
+- [README racine](../README.md)
+- [Architecture](../docs/architecture/architecture.md)
+- [Collection Postman](../postman/soa-microservices-v1.postman_collection.json)
