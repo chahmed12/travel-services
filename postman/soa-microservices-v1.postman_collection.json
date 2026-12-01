@@ -1,0 +1,212 @@
+{
+  "info": {
+    "name": "SOA Microservices V1",
+    "description": "Collection de test des 3 microservices (payment :8081, hotel :8082, flight :8083). Lancer chaque service avant d'ex\u00e9cuter les requ\u00eates.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "paymentUrl", "value": "http://localhost:8081" },
+    { "key": "hotelUrl", "value": "http://localhost:8082" },
+    { "key": "flightUrl", "value": "http://localhost:8083" },
+    { "key": "paymentId", "value": "1" },
+    { "key": "hotelId", "value": "1" },
+    { "key": "flightId", "value": "1" }
+  ],
+  "item": [
+    {
+      "name": "Payment Service (:8081) - Comptes",
+      "item": [
+        {
+          "name": "Create compte (201)",
+          "request": {
+            "method": "POST",
+            "header": [ { "key": "Content-Type", "value": "application/json" } ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"numero\": \"ACC-0001\",\n  \"solde\": 1500.00\n}"
+            },
+            "url": "{{paymentUrl}}/api/comptes"
+          }
+        },
+        {
+          "name": "Create compte - doublon (409)",
+          "request": {
+            "method": "POST",
+            "header": [ { "key": "Content-Type", "value": "application/json" } ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"numero\": \"ACC-0001\",\n  \"solde\": 10.00\n}"
+            },
+            "url": "{{paymentUrl}}/api/comptes"
+          }
+        },
+        {
+          "name": "Create compte - invalide (400)",
+          "request": {
+            "method": "POST",
+            "header": [ { "key": "Content-Type", "value": "application/json" } ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"numero\": \"\",\n  \"solde\": -5.00\n}"
+            },
+            "url": "{{paymentUrl}}/api/comptes"
+          }
+        },
+        {
+          "name": "List comptes (200)",
+          "request": { "method": "GET", "header": [], "url": "{{paymentUrl}}/api/comptes" }
+        },
+        {
+          "name": "Get compte by id (200)",
+          "request": { "method": "GET", "header": [], "url": "{{paymentUrl}}/api/comptes/{{paymentId}}" }
+        },
+        {
+          "name": "Get compte - introuvable (404)",
+          "request": { "method": "GET", "header": [], "url": "{{paymentUrl}}/api/comptes/999999" }
+        },
+        {
+          "name": "Update compte (200)",
+          "request": {
+            "method": "PUT",
+            "header": [ { "key": "Content-Type", "value": "application/json" } ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"numero\": \"ACC-0001\",\n  \"solde\": 350.50\n}"
+            },
+            "url": "{{paymentUrl}}/api/comptes/{{paymentId}}"
+          }
+        },
+        {
+          "name": "Delete compte (204)",
+          "request": { "method": "DELETE", "header": [], "url": "{{paymentUrl}}/api/comptes/{{paymentId}}" }
+        }
+      ]
+    },
+    {
+      "name": "Hotel Service (:8082) - Chambres",
+      "item": [
+        {
+          "name": "Create chambre (201)",
+          "request": {
+            "method": "POST",
+            "header": [ { "key": "Content-Type", "value": "application/json" } ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"Double\",\n  \"capacite\": 2,\n  \"nombreDisponible\": 5\n}"
+            },
+            "url": "{{hotelUrl}}/api/chambres"
+          }
+        },
+        {
+          "name": "Create chambre - invalide (400)",
+          "request": {
+            "method": "POST",
+            "header": [ { "key": "Content-Type", "value": "application/json" } ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"\",\n  \"capacite\": 0,\n  \"nombreDisponible\": -1\n}"
+            },
+            "url": "{{hotelUrl}}/api/chambres"
+          }
+        },
+        {
+          "name": "List chambres (200)",
+          "request": { "method": "GET", "header": [], "url": "{{hotelUrl}}/api/chambres" }
+        },
+        {
+          "name": "Get chambre by id (200)",
+          "request": { "method": "GET", "header": [], "url": "{{hotelUrl}}/api/chambres/{{hotelId}}" }
+        },
+        {
+          "name": "Get chambre - introuvable (404)",
+          "request": { "method": "GET", "header": [], "url": "{{hotelUrl}}/api/chambres/999999" }
+        },
+        {
+          "name": "Update chambre (200)",
+          "request": {
+            "method": "PUT",
+            "header": [ { "key": "Content-Type", "value": "application/json" } ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"Suite\",\n  \"capacite\": 4,\n  \"nombreDisponible\": 2\n}"
+            },
+            "url": "{{hotelUrl}}/api/chambres/{{hotelId}}"
+          }
+        },
+        {
+          "name": "Delete chambre (204)",
+          "request": { "method": "DELETE", "header": [], "url": "{{hotelUrl}}/api/chambres/{{hotelId}}" }
+        }
+      ]
+    },
+    {
+      "name": "Flight Service (:8083) - Vols",
+      "item": [
+        {
+          "name": "Create vol (201)",
+          "request": {
+            "method": "POST",
+            "header": [ { "key": "Content-Type", "value": "application/json" } ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"numero\": \"AF-1234\",\n  \"nombreSiegesDisponibles\": 150\n}"
+            },
+            "url": "{{flightUrl}}/api/vols"
+          }
+        },
+        {
+          "name": "Create vol - doublon (409)",
+          "request": {
+            "method": "POST",
+            "header": [ { "key": "Content-Type", "value": "application/json" } ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"numero\": \"AF-1234\",\n  \"nombreSiegesDisponibles\": 10\n}"
+            },
+            "url": "{{flightUrl}}/api/vols"
+          }
+        },
+        {
+          "name": "Create vol - invalide (400)",
+          "request": {
+            "method": "POST",
+            "header": [ { "key": "Content-Type", "value": "application/json" } ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"numero\": \"\",\n  \"nombreSiegesDisponibles\": -1\n}"
+            },
+            "url": "{{flightUrl}}/api/vols"
+          }
+        },
+        {
+          "name": "List vols (200)",
+          "request": { "method": "GET", "header": [], "url": "{{flightUrl}}/api/vols" }
+        },
+        {
+          "name": "Get vol by id (200)",
+          "request": { "method": "GET", "header": [], "url": "{{flightUrl}}/api/vols/{{flightId}}" }
+        },
+        {
+          "name": "Get vol - introuvable (404)",
+          "request": { "method": "GET", "header": [], "url": "{{flightUrl}}/api/vols/999999" }
+        },
+        {
+          "name": "Update vol (200)",
+          "request": {
+            "method": "PUT",
+            "header": [ { "key": "Content-Type", "value": "application/json" } ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"numero\": \"AF-1234\",\n  \"nombreSiegesDisponibles\": 90\n}"
+            },
+            "url": "{{flightUrl}}/api/vols/{{flightId}}"
+          }
+        },
+        {
+          "name": "Delete vol (204)",
+          "request": { "method": "DELETE", "header": [], "url": "{{flightUrl}}/api/vols/{{flightId}}" }
+        }
+      ]
+    }
+  ]
+}
